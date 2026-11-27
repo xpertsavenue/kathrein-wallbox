@@ -21,12 +21,16 @@ Status: baut fehlerfrei. **Noch nicht auf echter Hardware getestet.**
 
 | RC522 | ESP32 |
 |-------|-------|
-| SDA/SS | GPIO 5 |
+| SDA/SS | GPIO 21 |
 | SCK | GPIO 18 |
 | MOSI | GPIO 23 |
 | MISO | GPIO 19 |
 | RST | GPIO 22 |
 | 3.3V / GND | 3V3 / GND |
+
+Ausführliches Pinlayout mit Diagramm: [`docs/pinout.md`](docs/pinout.md). Der Leser lässt sich auch
+komplett per Software abschalten (Einstellungen → RFID-Leser), z. B. wenn der interne Leser der Box
+wieder funktioniert.
 
 ## Webinterface
 

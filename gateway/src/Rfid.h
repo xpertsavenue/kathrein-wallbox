@@ -15,4 +15,5 @@ uint32_t readerResets();     // Wiederherstellungen seit Start
 String readerLastError();    // letzter erkannter Fehler, leer = keiner
 uint32_t readerFailStreak(); // aktuelle Fehlschlaege in Folge
 void forceReset();           // Leser sofort hart zuruecksetzen
+bool readerEnabled();        // false = per Einstellungen deaktiviert (z. B. interner Leser der Box geht wieder)
 }  // namespace rfid

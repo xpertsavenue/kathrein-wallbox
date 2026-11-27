@@ -1,0 +1,67 @@
+<svg viewBox="0 0 720 440" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="720" height="440" fill="#ffffff"/>
+
+  <!-- RC522 Modul -->
+  <rect x="40" y="60" width="170" height="320" rx="10" fill="#f4f5f7" stroke="#1c1f24" stroke-width="2"/>
+  <text x="125" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#1c1f24">RC522-Leser</text>
+  <text x="125" y="90" text-anchor="middle" font-size="13" fill="#6b7280">(am Gateway, SPI)</text>
+
+  <!-- ESP32 DevKit -->
+  <rect x="510" y="20" width="170" height="400" rx="10" fill="#f4f5f7" stroke="#1c1f24" stroke-width="2"/>
+  <text x="595" y="48" text-anchor="middle" font-size="20" font-weight="700" fill="#1c1f24">ESP32 DevKit</text>
+
+  <!--
+    Pin-Reihen: y-Koordinaten fuer die acht Verbindungen.
+    RC522-Pins rechts am linken Kasten, ESP32-Pins links am rechten Kasten.
+  -->
+  <!-- 3.3V -->
+  <line x1="210" y1="110" x2="510" y2="90" stroke="#b91c1c" stroke-width="2.5"/>
+  <circle cx="210" cy="110" r="4" fill="#1c1f24"/><circle cx="510" cy="90" r="4" fill="#1c1f24"/>
+  <text x="222" y="104" font-size="14" fill="#1c1f24">3.3V</text>
+  <text x="498" y="84" text-anchor="end" font-size="14" fill="#1c1f24">3V3</text>
+  <text x="360" y="92" text-anchor="middle" font-size="13" fill="#b91c1c" font-weight="600">nur 3,3 V – nicht 5V/VIN!</text>
+
+  <!-- RST -->
+  <line x1="210" y1="150" x2="510" y2="130" stroke="#0f766e" stroke-width="2"/>
+  <circle cx="210" cy="150" r="4" fill="#1c1f24"/><circle cx="510" cy="130" r="4" fill="#1c1f24"/>
+  <text x="222" y="144" font-size="14" fill="#1c1f24">RST</text>
+  <text x="498" y="124" text-anchor="end" font-size="14" fill="#1c1f24">GPIO22</text>
+
+  <!-- GND -->
+  <line x1="210" y1="190" x2="510" y2="170" stroke="#1c1f24" stroke-width="2.5"/>
+  <circle cx="210" cy="190" r="4" fill="#1c1f24"/><circle cx="510" cy="170" r="4" fill="#1c1f24"/>
+  <text x="222" y="184" font-size="14" fill="#1c1f24">GND</text>
+  <text x="498" y="164" text-anchor="end" font-size="14" fill="#1c1f24">GND</text>
+
+  <!-- IRQ (unused) -->
+  <line x1="210" y1="230" x2="300" y2="230" stroke="#9aa3af" stroke-width="2" stroke-dasharray="4 4"/>
+  <circle cx="210" cy="230" r="4" fill="#9aa3af"/>
+  <text x="222" y="224" font-size="14" fill="#9aa3af">IRQ</text>
+  <text x="308" y="234" font-size="12" fill="#9aa3af">nicht verbunden</text>
+
+  <!-- MISO -->
+  <line x1="210" y1="270" x2="510" y2="250" stroke="#0f766e" stroke-width="2"/>
+  <circle cx="210" cy="270" r="4" fill="#1c1f24"/><circle cx="510" cy="250" r="4" fill="#1c1f24"/>
+  <text x="222" y="264" font-size="14" fill="#1c1f24">MISO</text>
+  <text x="498" y="244" text-anchor="end" font-size="14" fill="#1c1f24">GPIO19</text>
+
+  <!-- MOSI -->
+  <line x1="210" y1="310" x2="510" y2="290" stroke="#0f766e" stroke-width="2"/>
+  <circle cx="210" cy="310" r="4" fill="#1c1f24"/><circle cx="510" cy="290" r="4" fill="#1c1f24"/>
+  <text x="222" y="304" font-size="14" fill="#1c1f24">MOSI</text>
+  <text x="498" y="284" text-anchor="end" font-size="14" fill="#1c1f24">GPIO23</text>
+
+  <!-- SCK -->
+  <line x1="210" y1="350" x2="510" y2="330" stroke="#0f766e" stroke-width="2"/>
+  <circle cx="210" cy="350" r="4" fill="#1c1f24"/><circle cx="510" cy="330" r="4" fill="#1c1f24"/>
+  <text x="222" y="344" font-size="14" fill="#1c1f24">SCK</text>
+  <text x="498" y="324" text-anchor="end" font-size="14" fill="#1c1f24">GPIO18</text>
+
+  <!-- SDA/SS -->
+  <line x1="210" y1="390" x2="510" y2="370" stroke="#0f766e" stroke-width="2"/>
+  <circle cx="210" cy="390" r="4" fill="#1c1f24"/><circle cx="510" cy="370" r="4" fill="#1c1f24"/>
+  <text x="222" y="384" font-size="14" fill="#1c1f24">SDA (SS)</text>
+  <text x="498" y="364" text-anchor="end" font-size="14" fill="#1c1f24">GPIO21</text>
+
+  <text x="360" y="428" text-anchor="middle" font-size="12" fill="#6b7280">Pin-Namen laut include/config.h – bei abweichender Modul-Beschriftung (z. B. „SS" statt „SDA") entsprechend zuordnen.</text>
+</svg>

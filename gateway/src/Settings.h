@@ -16,10 +16,12 @@ uint16_t wbPort();
 bool haDiscovery();  // Home-Assistant-Discovery senden
 bool haControls();   // Schalter und Sollstrom in Home Assistant anbieten
 bool rfidBlockWhenActive();  // keine neuen Tags senden, solange die Box schon freigegeben ist (Status 3)
+bool rfidReaderEnabled();  // false = RC522 am Gateway ganz aus (z. B. wenn der interne Leser der Box wieder geht)
 const String& adminPassword();  // Login der Weboberflaeche (Benutzer "admin"); Default siehe secrets.h
 
 struct Update {
   bool rfidBlockWhenActive = true;
+  bool rfidReaderEnabled = true;
   String mqttHost;
   uint16_t mqttPort = 1883;
   String mqttUser;

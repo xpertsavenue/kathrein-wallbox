@@ -54,6 +54,7 @@ const char* probe(byte& ver) {
 
 void publishStatus() {
   lastStatusPub = millis();
+  bus::pub("rfid/reader_enabled", settings::rfidReaderEnabled() ? 1L : 0L);
   bus::pub("rfid/reader_ok", readerOk ? 1L : 0L);
   bus::pub("rfid/reader_version", String(readerVer, HEX));
   bus::pub("rfid/reader_resets", (long)resetCount);
@@ -120,6 +121,28 @@ void begin() {
 void forceReset() { recover("hart"); checkReader(); }
 
 void loop() {
+  // Ueber die Einstellungen abschaltbar: z. B. wenn der interne Leser der Box (neues PCB vom
+  // Hersteller) wieder funktioniert und der Leser am Gateway nicht mehr gebraucht wird.
+  // Deaktiviert: keine SPI-Zugriffe, kein Polling, keine Tags werden mehr an die Box gemeldet.
+  static bool wasEnabled = true;
+  const bool enabled = settings::rfidReaderEnabled();
+  if (!enabled) {
+    if (wasEnabled) {
+      readerOk = false;
+      lastError = "deaktiviert";
+      publishStatus();
+      Serial.println("RC522: per Einstellung deaktiviert");
+    }
+    wasEnabled = false;
+    return;
+  }
+  if (!wasEnabled) {
+    Serial.println("RC522: wieder aktiviert, initialisiere neu");
+    lastError = "";
+    begin();  // SPI neu starten, PCD_Init, sofortiger Statuscheck
+    wasEnabled = true;
+  }
+
   uint32_t now = millis();
 
   if (now - lastHealth > 3000) {
@@ -165,5 +188,6 @@ uint8_t readerVersion() { return readerVer; }
 uint32_t readerResets() { return resetCount; }
 String readerLastError() { return lastError; }
 uint32_t readerFailStreak() { return failStreak; }
+bool readerEnabled() { return settings::rfidReaderEnabled(); }
 
 }  // namespace rfid

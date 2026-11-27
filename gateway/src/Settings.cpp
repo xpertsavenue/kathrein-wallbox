@@ -16,6 +16,7 @@ uint16_t g_wbPort = 502;
 bool g_haDisc = true;
 bool g_haCtl = false;
 bool g_rfidBlock = true;
+bool g_rfidEnabled = true;
 uint32_t g_rev = 1;
 
 void load() {
@@ -28,6 +29,7 @@ void load() {
   g_haDisc = prefs.getBool("haDisc", true);
   g_haCtl = prefs.getBool("haCtl", false);
   g_rfidBlock = prefs.getBool("rfBlock", true);
+  g_rfidEnabled = prefs.getBool("rfEnabled", true);
   g_adminPw = prefs.getString("adminPw", WEB_ADMIN_PASSWORD);
 }
 
@@ -56,6 +58,7 @@ uint16_t wbPort() { return g_wbPort; }
 bool haDiscovery() { return g_haDisc; }
 bool haControls() { return g_haCtl; }
 bool rfidBlockWhenActive() { return g_rfidBlock; }
+bool rfidReaderEnabled() { return g_rfidEnabled; }
 const String& adminPassword() { return g_adminPw; }
 uint32_t revision() { return g_rev; }
 
@@ -96,6 +99,7 @@ bool save(const Update& u, String& error) {
   prefs.putBool("haDisc", u.haDiscovery);
   prefs.putBool("haCtl", u.haControls);
   prefs.putBool("rfBlock", u.rfidBlockWhenActive);
+  prefs.putBool("rfEnabled", u.rfidReaderEnabled);
   if (u.setAdminPassword) prefs.putString("adminPw", u.adminPassword);
 
   load();

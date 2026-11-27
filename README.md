@@ -7,8 +7,9 @@ defekten Leser der Box), Webinterface und einer passenden Android-App.
 
 Zusammengeführtes Repo für das Kathrein-Wallbox-Gateway-Projekt:
 
-- [`gateway/`](gateway/) – ESP32-Firmware (Modbus TCP ↔ MQTT, eigener RFID-Leser, Webinterface). Siehe [gateway/README.md](gateway/README.md).
+- [`gateway/`](gateway/) – ESP32-Firmware (Modbus TCP ↔ MQTT, eigener RFID-Leser, Webinterface). Siehe [gateway/README.md](gateway/README.md), Pinlayout in [gateway/docs/pinout.md](gateway/docs/pinout.md).
 - [`app/`](app/) – Android-App (Jetpack Compose) zur Steuerung per MQTT.
+- [`releases/`](releases/) – fertig gebaute APK und ESP32-Firmware zum direkten Flashen/Installieren.
 
 Beide Teilprojekte waren zuvor eigene Repos (`KathreinGateway`, `KathreinGatewayApp`) und wurden hier mit
 voller Versionsgeschichte per `git subtree` zusammengeführt.

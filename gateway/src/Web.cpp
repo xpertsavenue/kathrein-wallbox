@@ -137,6 +137,7 @@ String statusJson() {
   addInt(j, "tag_count", rfid::tagCount());
   addStr(j, "rfid_result", s.lastRfidResult);
   addInt(j, "rfid_result_age_s", s.lastRfidResult.length() ? (long)((now - s.lastRfidResultAt) / 1000) : -1);
+  addBool(j, "reader_enabled", rfid::readerEnabled());
   addBool(j, "reader_ok", rfid::readerHealthy());
   addInt(j, "reader_version", rfid::readerVersion());
   addInt(j, "reader_resets", rfid::readerResets());
@@ -189,6 +190,7 @@ void handleConfigGet() {
   addBool(j, "ha_discovery", settings::haDiscovery());
   addBool(j, "ha_controls", settings::haControls());
   addBool(j, "rfid_block", settings::rfidBlockWhenActive());
+  addBool(j, "rfid_enabled", settings::rfidReaderEnabled());
   addBool(j, "admin_pw_is_default", settings::adminPassword() == WEB_ADMIN_PASSWORD);
   closeObj(j);
   server.sendHeader("Cache-Control", "no-store");
@@ -211,6 +213,7 @@ void handleConfigPost() {
   u.haDiscovery = server.arg("ha_discovery") == "1";
   u.haControls = server.arg("ha_controls") == "1";
   u.rfidBlockWhenActive = server.arg("rfid_block") == "1";
+  u.rfidReaderEnabled = server.arg("rfid_enabled") == "1";
   u.adminPassword = server.arg("admin_pw");
   u.setAdminPassword = u.adminPassword.length() > 0;  // leer = unveraendert lassen
 
@@ -471,7 +474,7 @@ async function tick(){
   chip('cBox',d.modbus?'Box verbunden':'Box getrennt',d.modbus?'ok':'bad');
   chip('cMqtt',d.mqtt?'MQTT verbunden':'MQTT getrennt',d.mqtt?'ok':'bad');
   chip('cWifi','WLAN '+d.wifi_rssi+' dBm',d.wifi_rssi>-75?'ok':'warn');
-  chip('cRdr',d.reader_ok?('RC522 ok'+(d.reader_resets?' ('+d.reader_resets+' Resets)':'')):('RC522 Fehler: '+(d.reader_error||'?')),d.reader_ok?'ok':'bad');
+  chip('cRdr',!d.reader_enabled?'RC522 deaktiviert':d.reader_ok?('RC522 ok'+(d.reader_resets?' ('+d.reader_resets+' Resets)':'')):('RC522 Fehler: '+(d.reader_error||'?')),!d.reader_enabled?'warn':d.reader_ok?'ok':'bad');
   {const fresh=d.data_age_s>=0&&d.data_age_s<5;chip('cAge','● '+(d.data_age_s<0?'keine Daten von der Box':fresh?'Daten aktuell (<5 s)':'Daten veraltet ('+age(d.data_age_s)+')'),fresh?'ok':'bad')}
   $('state').textContent=ST[d.state]||(d.state<0?'-':'Status '+d.state);
   $('power').textContent=d.power_w===null?'-':(Math.abs(d.power_w)>=1000?(d.power_w/1000).toFixed(2)+' kW':Math.round(d.power_w)+' W');
@@ -859,7 +862,8 @@ gestartet/gestoppt) mit Zeitstempel. Übersteht einen Neustart. Lässt sich filt
 
 <div class="card"><h2>Einstellungen &amp; Tags benennen</h2>
 <p>Beides verlangt eine Anmeldung (Benutzer <b>admin</b>). In den Einstellungen: MQTT-Broker, Adresse der
-Wallbox, Home-Assistant-Integration, RFID-Optionen, Firmware-Update und das Admin-Passwort selbst ändern.
+Wallbox, Home-Assistant-Integration, RFID-Optionen (inkl. „Leser am Gateway aktiv" - ausschalten, wenn der
+interne Leser der Box wieder geht), Firmware-Update und das Admin-Passwort selbst ändern.
 Unter „Tags benennen" bekommen RFID-Tags lesbare Namen.</p></div>
 
 <div class="card"><h2>Häufige Probleme</h2>
@@ -921,6 +925,8 @@ const char SET_BODY[] PROGMEM = R"HTML(</style></head><body><main>
 <label class="chk"><input type="checkbox" id="ha_controls"><span>Schalter &quot;Laden freigegeben&quot; und Sollstrom in Home Assistant anbieten (kann mit evcc kollidieren)</span></label></div>
 
 <div class="card"><h2>RFID-Leser</h2>
+<label class="chk"><input type="checkbox" id="rfid_enabled"><span>Leser (RC522) am Gateway aktiv</span></label>
+<small style="display:block;margin:-6px 0 10px 28px">Ausschalten, wenn z. B. der interne Leser der Box wieder funktioniert (neues PCB) und der Leser am Gateway nicht mehr gebraucht wird. Deaktiviert: keine SPI-Zugriffe, keine Tags werden mehr gemeldet.</small>
 <label class="chk"><input type="checkbox" id="rfid_block"><span>Keine neuen Tags an die Box senden, solange sie bereits freigegeben ist (Status &quot;Freigabe bestätigt&quot;, LEDs weiß, 60 s)</span></label></div>
 
 <div class="card"><h2>Zugang</h2>
@@ -956,7 +962,7 @@ async function load(){
  $('mqtt_pass').value='';$('mqtt_pass').placeholder=c.mqtt_pass_set?'unverändert (gesetzt)':'nicht gesetzt';
  $('wb_host').value=c.wb_host;$('wb_port').value=c.wb_port;
  $('ha_discovery').checked=c.ha_discovery;$('ha_controls').checked=c.ha_controls;
- $('rfid_block').checked=c.rfid_block;
+ $('rfid_block').checked=c.rfid_block;$('rfid_enabled').checked=c.rfid_enabled;
  $('admin_pw').value='';$('admin_pw').placeholder='unverändert';
  $('pwDefaultHint').style.display=c.admin_pw_is_default?'block':'none'}
 $('f').onsubmit=async e=>{
@@ -965,7 +971,7 @@ $('f').onsubmit=async e=>{
  const p=new URLSearchParams();
  for(const k of ['mqtt_host','mqtt_port','mqtt_user','mqtt_pass','wb_host','wb_port','admin_pw'])p.set(k,$(k).value);
  p.set('ha_discovery',$('ha_discovery').checked?'1':'0');p.set('ha_controls',$('ha_controls').checked?'1':'0');
- p.set('rfid_block',$('rfid_block').checked?'1':'0');
+ p.set('rfid_block',$('rfid_block').checked?'1':'0');p.set('rfid_enabled',$('rfid_enabled').checked?'1':'0');
  const pwChanged=$('admin_pw').value.length>0;
  msg('Speichere ...');
  try{const r=await fetch('/api/config',{method:'POST',body:p});const j=await r.json();
