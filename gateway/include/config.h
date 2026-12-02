@@ -34,6 +34,14 @@
 #define WD_PROBE_PORT          443   // Webserver der Box: nimmt er Verbindungen an, lebt die Box im Netzwerk
 #define TWDT_TIMEOUT_S          40   // Hardware-Watchdog: haengt die Hauptschleife so lange, startet der ESP32 neu
 
+// ---------------- WLAN-Setup-Hotspot ----------------
+// Verbindet sich das Gateway beim Start nicht innerhalb WIFI_BOOT_TIMEOUT_S mit dem WLAN, startet es einen
+// eigenen AP (Setup-Seite: http://192.168.4.1/wifi). Im Hintergrund wird weiter versucht, das WLAN zu erreichen.
+// Der Fallback greift nur beim Start, nicht bei einem Verbindungsabbruch im Betrieb.
+#define WIFI_BOOT_TIMEOUT_S   30
+#define WIFI_AP_SSID         "Kathrein-Setup"
+#define WIFI_AP_RETRY_MS     60000   // so oft wird im Setup-Modus das WLAN neu versucht
+
 // Abfrageintervalle
 #define POLL_FAST_MS      2000    // Status, Leistung, Strom, Spannung
 #define POLL_SLOW_MS     30000    // Energie, Frequenz, Session, EMS-Register

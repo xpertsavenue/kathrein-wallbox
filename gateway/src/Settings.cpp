@@ -10,7 +10,7 @@ namespace {
 
 Preferences prefs;
 
-String g_mqttHost, g_mqttUser, g_mqttPass, g_wbHost, g_adminPw;
+String g_mqttHost, g_mqttUser, g_mqttPass, g_wbHost, g_adminPw, g_wifiSsid, g_wifiPass;
 uint16_t g_mqttPort = 1883;
 uint16_t g_wbPort = 502;
 bool g_haDisc = true;
@@ -31,6 +31,8 @@ void load() {
   g_rfidBlock = prefs.getBool("rfBlock", true);
   g_rfidEnabled = prefs.getBool("rfEnabled", true);
   g_adminPw = prefs.getString("adminPw", WEB_ADMIN_PASSWORD);
+  g_wifiSsid = prefs.getString("wifiSsid", WIFI_SSID);
+  g_wifiPass = prefs.getString("wifiPass", WIFI_PASS);
 }
 
 bool validHost(const String& h) {
@@ -60,7 +62,25 @@ bool haControls() { return g_haCtl; }
 bool rfidBlockWhenActive() { return g_rfidBlock; }
 bool rfidReaderEnabled() { return g_rfidEnabled; }
 const String& adminPassword() { return g_adminPw; }
+const String& wifiSsid() { return g_wifiSsid; }
+const String& wifiPass() { return g_wifiPass; }
 uint32_t revision() { return g_rev; }
+
+bool saveWifi(const String& ssid, const String& pass, String& error) {
+  if (ssid.length() < 1 || ssid.length() > 32) {
+    error = "WLAN-Name: 1 bis 32 Zeichen";
+    return false;
+  }
+  if (pass.length() != 0 && (pass.length() < 8 || pass.length() > 63)) {
+    error = "WLAN-Passwort: 8 bis 63 Zeichen (leer = offenes Netz)";
+    return false;
+  }
+  prefs.putString("wifiSsid", ssid);
+  prefs.putString("wifiPass", pass);
+  load();
+  g_rev++;
+  return true;
+}
 
 bool save(const Update& u, String& error) {
   if (!validHost(u.mqttHost)) {

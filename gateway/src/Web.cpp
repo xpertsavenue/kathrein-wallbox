@@ -15,6 +15,7 @@
 #include "Wallbox.h"
 #include "config.h"
 #include "secrets.h"
+#include "wifisetup.h"
 
 namespace web {
 namespace {
@@ -1032,6 +1033,67 @@ void sendPage(const char* head, const char* body) {
   server.sendContent("");
 }
 
+// ---------------------------------------------------------------------------
+// WLAN-Setup (nur über den Setup-Hotspot erreichbar, nicht über das normale WLAN)
+// ---------------------------------------------------------------------------
+bool setupClient() {
+  IPAddress ap = WiFi.softAPIP();
+  return ap != IPAddress(0, 0, 0, 0) && server.client().localIP() == ap;
+}
+
+const char WIFI_PAGE[] PROGMEM = R"HTML(<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>WLAN einrichten</title>
+<style>body{font-family:sans-serif;max-width:420px;margin:24px auto;padding:0 12px}label{display:block;margin-top:12px}
+input,select,button{width:100%;box-sizing:border-box;padding:8px;font-size:16px;margin-top:4px}button{margin-top:16px}</style>
+</head><body><h2>WLAN einrichten</h2>
+<p>Das Gateway konnte sich nicht mit dem WLAN verbinden. Netzwerk wählen und Passwort eingeben.</p>
+<form id="f" method="post" action="/api/wifi">
+<label>Netzwerk<select id="ssid" name="ssid"><option value="">Suche ...</option></select></label>
+<label>Passwort<input type="password" name="pass" autocomplete="off"></label>
+<button type="submit">Speichern und neu starten</button></form>
+<p id="msg"></p>
+<script>
+fetch('/api/wifi/scan').then(r=>r.json()).then(list=>{const s=document.getElementById('ssid');s.innerHTML='';
+ list.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;s.appendChild(o)});
+ if(!list.length)s.innerHTML='<option value="">Kein Netzwerk gefunden</option>'}).catch(()=>{});
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();
+ const r=await fetch('/api/wifi',{method:'POST',body:new URLSearchParams(new FormData(e.target))});
+ document.getElementById('msg').textContent=r.ok?'Gespeichert. Das Gateway startet neu und verbindet sich mit dem WLAN.':await r.text();};
+</script></body></html>)HTML";
+
+void handleWifiPage() {
+  if (!setupClient()) return server.send(403, "text/plain", "nur ueber den Setup-Hotspot");
+  server.send_P(200, "text/html; charset=utf-8", WIFI_PAGE);
+}
+
+void handleWifiScan() {
+  if (!setupClient()) return server.send(403, "text/plain", "nur ueber den Setup-Hotspot");
+  int n = WiFi.scanNetworks();
+  String j = "[";
+  bool first = true;
+  for (int i = 0; i < n; i++) {
+    String ssid = WiFi.SSID(i);
+    if (ssid.length() == 0) continue;  // versteckte Netze haben keinen Namen
+    if (!first) j += ',';
+    first = false;
+    j += '"';
+    j += esc(ssid);
+    j += '"';
+  }
+  j += ']';
+  WiFi.scanDelete();
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", j);
+}
+
+void handleWifiPost() {
+  if (!setupClient()) return server.send(403, "text/plain", "nur ueber den Setup-Hotspot");
+  String err;
+  if (!settings::saveWifi(server.arg("ssid"), server.arg("pass"), err)) return server.send(400, "text/plain", err);
+  server.send(200, "text/plain", "ok");
+  wifisetup::requestRestart();
+}
+
 }  // namespace
 
 void begin() {
@@ -1058,6 +1120,9 @@ void begin() {
   server.on("/api/reboot", HTTP_POST, handleReboot);
   server.on("/api/update", HTTP_POST, handleUpdateDone, handleUpdateUpload);
   server.on("/api/reconnect", HTTP_POST, handleReconnect);
+  server.on("/wifi", HTTP_GET, handleWifiPage);
+  server.on("/api/wifi/scan", HTTP_GET, handleWifiScan);
+  server.on("/api/wifi", HTTP_POST, handleWifiPost);
   server.on("/api/log", HTTP_GET, handleLogRecent);
   server.on("/api/log/export", HTTP_GET, handleLogExport);
   server.on("/api/charges", HTTP_GET, handleChargesRecent);

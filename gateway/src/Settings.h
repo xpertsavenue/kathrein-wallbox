@@ -18,6 +18,8 @@ bool haControls();   // Schalter und Sollstrom in Home Assistant anbieten
 bool rfidBlockWhenActive();  // keine neuen Tags senden, solange die Box schon freigegeben ist (Status 3)
 bool rfidReaderEnabled();  // false = RC522 am Gateway ganz aus (z. B. wenn der interne Leser der Box wieder geht)
 const String& adminPassword();  // Login der Weboberflaeche (Benutzer "admin"); Default siehe secrets.h
+const String& wifiSsid();       // WLAN fuer die Verbindung; Default aus secrets.h
+const String& wifiPass();
 
 struct Update {
   bool rfidBlockWhenActive = true;
@@ -36,6 +38,7 @@ struct Update {
 };
 
 bool save(const Update& u, String& error);  // prueft, speichert und erhoeht revision()
+bool saveWifi(const String& ssid, const String& pass, String& error);  // WLAN speichern (leeres Passwort = offen)
 void resetToDefaults();                     // loescht die gespeicherten Werte
 uint32_t revision();                        // zaehlt bei jeder Aenderung hoch
 

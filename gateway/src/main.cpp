@@ -13,13 +13,14 @@
 #include "Web.h"
 #include "config.h"
 #include "secrets.h"
+#include "wifisetup.h"
 
 static uint32_t lastWifiTry = 0;
 static bool otaStarted = false;
 
 static void startWifi() {
   WiFi.disconnect();
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  WiFi.begin(settings::wifiSsid().c_str(), settings::wifiPass().c_str());
 }
 
 void setup() {
@@ -32,12 +33,8 @@ void setup() {
   if (esp_task_wdt_reconfigure(&twdt) != ESP_OK) esp_task_wdt_init(&twdt);
   esp_task_wdt_add(NULL);
 
-  WiFi.mode(WIFI_STA);
-  WiFi.setHostname(DEVICE_NAME);
-  WiFi.setAutoReconnect(true);
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-
   settings::begin();
+  wifisetup::begin();  // blockiert hoechstens WIFI_BOOT_TIMEOUT_S, dann ggf. Setup-Hotspot
   eventlog::begin();
   tagnames::begin();
   bus::begin();
@@ -50,7 +47,13 @@ void loop() {
   esp_task_wdt_reset();
   uint32_t now = millis();
 
+  wifisetup::loop();
   if (WiFi.status() != WL_CONNECTED) {
+    if (wifisetup::apActive()) {  // Setup-Hotspot: nur die Setup-Seite bedienen
+      web::loop();
+      delay(20);
+      return;
+    }
     if (now - lastWifiTry > 15000) {
       lastWifiTry = now;
       Serial.println("WLAN getrennt, verbinde neu");
