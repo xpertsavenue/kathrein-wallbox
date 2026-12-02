@@ -739,7 +739,7 @@ const char TAG_BODY[] PROGMEM = R"HTML(</style></head><body><main>
 </nav></div></div>
 
 <div class="card">
-<small>Vergib lesbare Namen für RFID-Tags (z. B. „Auto Christian"). Wirkt nur auf die Anzeige in der App/Weboberfläche, nicht auf Modbus oder MQTT.</small>
+<small>Vergib lesbare Namen für RFID-Tags (z. B. „Auto Christian"). Wirkt nur auf die Anzeige in der App/Weboberfläche, nicht auf Modbus oder MQTT. Umbenennen: Namen ändern und speichern. Löschen entfernt den Namen; Tags aus dem Ladungs-Log bleiben dann unbenannt in der Liste.</small>
 <div class="tblwrap" style="margin-top:10px"><table><thead><tr><th>Tag</th><th>Name</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 <p id="empty"><small>Lade ...</small></p>
 </div>
@@ -773,7 +773,7 @@ async function save(tag,val,btn){
   const r=await fetch('/api/tagname',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
    body:'tag='+encodeURIComponent(tag)+'&name='+encodeURIComponent(val.trim())});
   if(!r.ok)throw new Error('HTTP '+r.status);
-  btn.textContent='Gespeichert';setTimeout(()=>{btn.textContent='Speichern';btn.disabled=false},1200);
+  btn.textContent='Gespeichert';setTimeout(load,1200);
  }catch(e){btn.textContent='Fehler';setTimeout(()=>{btn.textContent='Speichern';btn.disabled=false},1500)}
 }
 async function load(){
@@ -789,10 +789,25 @@ async function load(){
   const list=[...tags].sort();
   $('rows').innerHTML=list.map(t=>'<tr><td class="mono">'+esc(t)+'</td>'+
    '<td><input type="text" style="display:inline-block;width:auto" data-tag="'+esc(t)+'" value="'+esc(names[t]||'')+'" placeholder="noch kein Name"></td>'+
-   '<td><button class="sec" data-tag="'+esc(t)+'">Speichern</button></td></tr>').join('');
+   '<td><button class="sec" data-tag="'+esc(t)+'">Speichern</button>'+
+   (names[t]?' <button class="sec del" data-tag="'+esc(t)+'">Löschen</button>':'')+'</td></tr>').join('');
   $('empty').style.display=list.length?'none':'block';
   if(!list.length)$('empty').textContent='Noch keine Tags bekannt (erst nach dem ersten Scan/Ladevorgang).';
-  for(const btn of $('rows').querySelectorAll('button')){
+  for(const btn of $('rows').querySelectorAll('button.del')){
+   // Name leer speichern = Eintrag loeschen (tagnames::setName); Tags aus dem Ladungs-Log bleiben als unbenannt stehen
+   btn.onclick=async()=>{
+    const tag=btn.dataset.tag;
+    if(!confirm('Namen „'+names[tag]+'" für Tag '+tag+' löschen?'))return;
+    btn.disabled=true;
+    try{
+     const r=await fetch('/api/tagname',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:'tag='+encodeURIComponent(tag)+'&name='});
+     if(!r.ok)throw new Error('HTTP '+r.status);
+     load();
+    }catch(e){btn.textContent='Fehler';btn.disabled=false}
+   };
+  }
+  for(const btn of $('rows').querySelectorAll('button:not(.del)')){
    btn.onclick=()=>{const tag=btn.dataset.tag;const input=$('rows').querySelector('input[data-tag="'+CSS.escape(tag)+'"]');save(tag,input.value,btn)};
   }
  }catch(e){$('empty').textContent='Tags nicht ladbar: '+e.message;$('empty').style.display='block'}
