@@ -7,7 +7,7 @@ android {
     namespace = "de.kathrein.gateway"
     compileSdk = 35
     defaultConfig {
-        applicationId = "de.kathrein.gateway"
+        applicationId = "de.xpertsave.kathreingateway"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
